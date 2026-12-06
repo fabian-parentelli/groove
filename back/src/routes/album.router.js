@@ -7,5 +7,6 @@ export default class AlbumRouter extends Router {
         this.get('/:id', ['PUBLIC'], passportEnum.NOTHING, controller.getById);
         this.get('/', ['PUBLIC'], passportEnum.OPTIONAL, controller.getAlbums);
         this.put('/', ['ADMIN', 'MASTER'], passportEnum.JWT, controller.putAlbum);
+        this.delete('/', ['ADMIN', 'MASTER'], passportEnum.JWT, controller.deleteAlbum);
     };
 };

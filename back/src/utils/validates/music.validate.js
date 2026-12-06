@@ -54,7 +54,15 @@ const putMusicVal = (body, user) => {
     }, {});
 };
 
-export { postMusicVal, putMusicVal };
+const deleteMusicVal = (body) => {
+    if (!body?._id || !isMongoId(body._id)) {
+        throw new CustomNotFound('El _id de la canción no es válido', 'info');
+    }
+
+    return { _id: body._id };
+};
+
+export { postMusicVal, putMusicVal, deleteMusicVal };
 
 function cleanString(v) {
     return typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : v;

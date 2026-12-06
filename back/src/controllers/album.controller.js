@@ -35,4 +35,15 @@ const putAlbum = async (req, res) => {
     };
 };
 
-export { getById, getAlbums, putAlbum };
+const deleteAlbum = async (req, res) => {
+    try {
+        const result = await service.deleteAlbum({ ...req.body });
+        if (result) return res.sendSuccess(result);
+    } catch (error) {
+        logger({ error, route: req.originalUrl, user: req.user._id });
+        if (error instanceof CustomNotFound) return res.status(401).send(error.message);
+        res.sendServerError(error.message);
+    };
+};
+
+export { getById, getAlbums, putAlbum, deleteAlbum };

@@ -18,4 +18,15 @@ export default class Album {
         return await albumModel.findByIdAndUpdate(album._id, album, { returnDocument: 'after' }).lean();
     };
 
+    delete = async (id) => {
+        return await albumModel.findByIdAndDelete(id).lean();
+    };
+
+    removeSong = async (yid) => {
+        return await albumModel.updateMany(
+            { list: yid },
+            { $pull: { list: yid } }
+        );
+    };
+
 };

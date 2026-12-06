@@ -8,5 +8,6 @@ export default class MusicRouter extends Router {
         this.get('/:id', ['PUBLIC'], passportEnum.NOTHING, musicController.getSearch);
         this.get('/', ['PUBLIC'], passportEnum.NOTHING, musicController.getMusic);
         this.put('/', ['USER', 'ADMIN'], passportEnum.JWT, musicController.putMusic);
+        this.delete('/', ['ADMIN'], passportEnum.JWT, musicController.deleteMusic);
     };
 };

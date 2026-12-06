@@ -1,7 +1,7 @@
 import { putManyForAlbum } from './music.service.js';
 import { validation } from "../validations/album.val.js";
 import { CustomNotFound } from "../utils/custom-exceptions.utils.js";
-import { albumRepository } from '../repositories/index.repositories.js';
+import { albumRepository, musicRepository } from '../repositories/index.repositories.js';
 
 const getById = async (params) => {
     const { id } = validation.getById(params);
@@ -11,11 +11,14 @@ const getById = async (params) => {
 };
 
 const getAlbums = async (query) => {
+
     query = validation.getAlbums(query);
-    const { page = 1, limit = 12, yid, author } = query;
+    const { page = 1, limit = 12, yid, name, author } = query;
+    
     let queries = {};
     if (yid) queries.list = { $in: [yid] };
-    if (author) queries.author = { $regex: author.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+    if (name) queries.name = { $regex: name, $options: 'i' };
+    if (author) queries.author = { $regex: author, $options: 'i' };
 
     const result = await albumRepository.getAlbums(queries, { page, limit });
     if (!result) throw new CustomNotFound('Error al tarer los álbumes');
@@ -46,4 +49,17 @@ const putAlbum = async (body) => {
     return { status: 'success', result };
 };
 
-export { getById, getAlbums, putAlbum };
+const deleteAlbum = async (body) => {
+    const { _id } = validation.deleteAlbum(body);
+    const album = await albumRepository.getById(_id, false);
+    if (!album) throw new CustomNotFound('Álbum no encontrado', 'info');
+
+    const yids = (album.list || []).filter(Boolean);
+    if (yids.length) await musicRepository.deleteMany(yids);
+
+    const result = await albumRepository.delete(_id);
+    if (!result) throw new CustomNotFound('Error al eliminar el álbum', 'info');
+    return { status: 'success', result };
+};
+
+export { getById, getAlbums, putAlbum, deleteAlbum };

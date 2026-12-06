@@ -47,4 +47,12 @@ export default class Music {
         return await musicModel.bulkWrite(ops);
     };
 
+    deleteMany = async (yids) => {
+        return await musicModel.deleteMany({ yid: { $in: yids } });
+    };
+
+    delete = async (id) => {
+        return await musicModel.findByIdAndDelete(id).lean();
+    };
+
 };

@@ -1,9 +1,17 @@
 import { useRadioContext } from '@/context/RadioContext.jsx';
 import { ImgHover, Icons, Copy } from 'fara-comp-react';
 
-const DashSongsTable = ({ songs, user, handleChange, handleUpdate }) => {
+const DashSongsTable = ({ songs, user, setModal }) => {
 
-    const { setPlayList, isPlaying, handlePlayPause, playlist } = useRadioContext();
+    const { setPlayList, isPlaying, handlePlayPause, playAtIndex, playlist, videoId } = useRadioContext();
+
+    const handleSongPlay = (song) => {
+        const songIndex = playlist.indexOf(song.yid);
+
+        if (songIndex === -1) return setPlayList([song.yid]);
+        if (videoId === song.yid) return handlePlayPause();
+        playAtIndex(songIndex);
+    };
 
     return (
         <div className="table-container">
@@ -20,6 +28,8 @@ const DashSongsTable = ({ songs, user, handleChange, handleUpdate }) => {
                         <th>Topics</th>
                         <th>Time</th>
                         <th>Activo</th>
+                        <th></th>
+                        <th></th>
                     </tr>
                 </thead>
 
@@ -28,44 +38,42 @@ const DashSongsTable = ({ songs, user, handleChange, handleUpdate }) => {
                         <tr key={doc._id}>
                             <td data-label="Img"><ImgHover img={doc.img} border={false} /></td>
 
-                            <td onClick={!playlist.includes(doc.yid) ? () => setPlayList([doc.yid]) : handlePlayPause}>
-                                {/* <Icons color='white' hover={true}
-                                    type={!isPlaying
-                                        ? 'play'
-                                        : currentTrack.id === doc.yid ? 'pause' : 'play'
-                                    }
-                                /> */}
+                            <td onClick={() => handleSongPlay(doc)}>
+                                <Icons
+                                    color='white'
+                                    hover={true}
+                                    type={videoId === doc.yid && isPlaying ? 'pause' : 'play'}
+                                />
                             </td>
 
                             <td data-label="Nombre" style={{ maxWidth: '120px' }}>
-                                <input
-                                    type="text"
-                                    value={doc?.title || ''}
-                                    onChange={e => handleChange(doc._id, e.target.value, 'title')}
-                                    style={{ marginBottom: '6px' }}
-                                    onBlur={() => handleUpdate(doc)}
-                                />
+                                {doc?.title || ''}
                                 <Copy text={doc._id} color='gray' size='10px' />
                             </td>
 
                             <td data-label='Autor' style={{ maxWidth: '120px' }}>
-                                <input
-                                    type="text"
-                                    value={doc?.author || ''}
-                                    onChange={e => handleChange(doc._id, e.target.value, 'author')}
-                                    style={{ marginBottom: '6px' }}
-                                    onBlur={() => handleUpdate(doc)}
-                                    placeholder='Autor de la canción'
-                                />
-                                <p style={{ fontSize: '10px', color: 'black' }}>.</p>
+                                {doc?.author || ''}
                             </td>
 
                             {user.role === 'admin' &&
-                                <td data-label="Usuario"> <Icons type='user' color='white' /> </td>
+                                <td data-label="Usuario"> <Icons type='user' color='white' size='25' /> </td>
                             }
-                            <td data-label="Topics"> <Icons type='album' color='white' /> </td>
+                            <td data-label="Topics"> <Icons type='album' color='white' size='25' /> </td>
                             <td data-label="Time">{formatTime(doc.duration)}</td>
+
                             <td data-label="Activo">{doc.active ? 'SI' : 'NO'}</td>
+
+                            <td data-label="Editar">
+                                <Icons type="pencil" color="white" hover={true} size='25'
+                                    onClick={() => setModal({ open: true, data: doc, type: 'update' })}
+                                />
+                            </td>
+
+                            <td data-label="Eliminar">
+                                <Icons type="delete" color="white" hover={true} size='25'
+                                    onClick={() => setModal({ open: true, data: doc, type: 'delete' })}
+                                />
+                            </td>
                         </tr>
                     ))}
                 </tbody>

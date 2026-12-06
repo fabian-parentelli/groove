@@ -1,6 +1,6 @@
 import { Icons } from 'fara-comp-react';
 
-const DashAlbumTable = ({ albums, setModal }) => {
+const DashAlbumTable = ({ albums, setModal, handleSongs }) => {
 
     return (
         <div className="table-container">
@@ -8,8 +8,8 @@ const DashAlbumTable = ({ albums, setModal }) => {
                 <thead>
                     <tr>
                         <th>Img</th>
-                        <th>Autor</th>
                         <th>Titulo</th>
+                        <th>Autor</th>
                         <th>Canciones</th>
                         <th>Editar</th>
                         <th>Activo</th>
@@ -24,12 +24,12 @@ const DashAlbumTable = ({ albums, setModal }) => {
                                     <img src={doc.img} alt="img" />
                                 </div>
                             </td>
-                            <td>{doc.author}</td>
                             <td>{doc.name}</td>
+                            <td>{doc.author}</td>
 
                             <td>
                                 <Icons type='playlist' hover={true} color='white' size='25px'
-                                    onClick={() => setModal({ open: true, data: doc, type: 'songs' })}
+                                    onClick={() => handleSongs(doc)}
                                 />
                             </td>
 

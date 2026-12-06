@@ -9,7 +9,7 @@ const postMusic = async (req, res) => {
         if (result) return res.sendSuccess(result);
     } catch (error) {
         logger({ error, route: req.originalUrl, user: user._id });
-        if (error instanceof CustomNotFound) return res.status(401).res.send(error.message);
+        if (error instanceof CustomNotFound) return res.status(401).send(error.message);
         res.sendServerError(error.message);
     };
 };
@@ -20,7 +20,7 @@ const getSearch = async (req, res) => {
         if (result) return res.sendSuccess(result);
     } catch (error) {
         logger({ error, route: req.originalUrl });
-        if (error instanceof CustomNotFound) return res.status(401).res.send(error.message);
+        if (error instanceof CustomNotFound) return res.status(401).send(error.message);
         res.sendServerError(error.message);
     };
 };
@@ -31,7 +31,7 @@ const getMusic = async (req, res) => {
         if (result) return res.sendSuccess(result);
     } catch (error) {
         logger({ error, route: req.originalUrl });
-        if (error instanceof CustomNotFound) return res.status(401).res.send(error.message);
+        if (error instanceof CustomNotFound) return res.status(401).send(error.message);
         res.sendServerError(error.message);
     };
 };
@@ -43,9 +43,20 @@ const putMusic = async (req, res) => {
         if (result) return res.sendSuccess(result);
     } catch (error) {
         logger({ error, route: req.originalUrl, user: user._id });
-        if (error instanceof CustomNotFound) return res.status(401).res.send(error.message);
+        if (error instanceof CustomNotFound) return res.status(401).send(error.message);
         res.sendServerError(error.message);
     };
 };
 
-export { postMusic, getSearch, getMusic, putMusic };
+const deleteMusic = async (req, res) => {
+    try {
+        const result = await musicService.deleteMusic({ ...req.body });
+        if (result) return res.sendSuccess(result);
+    } catch (error) {
+        logger({ error, route: req.originalUrl });
+        if (error instanceof CustomNotFound) return res.status(401).send(error.message);
+        res.sendServerError(error.message);
+    };
+};
+
+export { postMusic, getSearch, getMusic, putMusic, deleteMusic };

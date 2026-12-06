@@ -15,9 +15,21 @@ const postMusic = async (body, user) => {
     let videoIds;
     if (body.type.startsWith("p")) {
         videoIds = await getPlayListApi(id, body.type);
-        if (!videoIds && videoIds.length == 0) throw new CustomNotFound('Error al traer los listId de Youtube');
+        if (!Array.isArray(videoIds) || videoIds.length === 0) {
+            throw new CustomNotFound(
+                'La playlist de YouTube no existe, es privada o no contiene videos disponibles',
+                'info'
+            );
+        }
         music = await getVideoInfoApi(videoIds);
     } else music = await getVideoInfoApi([id]);
+
+    if (!Array.isArray(music) || music.length === 0) {
+        throw new CustomNotFound(
+            'No se pudo obtener información de los videos de YouTube',
+            'info'
+        );
+    }
 
     const musicFormat = formatYoTube(music, body);
 
@@ -112,6 +124,16 @@ const putMusic = async (body, user) => {
     return { status: 'success', result };
 };
 
+const deleteMusic = async (body) => {
+    const { _id } = musicValidate.deleteMusicVal(body);
+    const song = await musicRepository.getById(_id);
+    if (!song) throw new CustomNotFound('Canción no encontrada', 'info');
+
+    await albumRepository.removeSong(song.yid);
+    const result = await musicRepository.delete(_id);
+    return { status: 'success', result };
+};
+
 const putManyForAlbum = async (data) => {
     const { yids, album, author } = data;
     if (!yids?.length) return;
@@ -122,4 +144,4 @@ const putManyForAlbum = async (data) => {
     await musicRepository.putMany(yids, update);
 };
 
-export { postMusic, getSearch, getMusic, putMusic, putManyForAlbum };
+export { postMusic, getSearch, getMusic, putMusic, deleteMusic, putManyForAlbum };

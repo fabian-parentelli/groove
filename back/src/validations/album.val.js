@@ -3,7 +3,7 @@ import { isValidObjectId } from './validations.val.js';
 
 const getAlbums = (query) => {
 
-    const queries = ['page', 'limit', 'yid', 'author'];
+    const queries = ['page', 'limit', 'yid', 'name', 'author'];
 
     Object.keys(query).forEach(key => {
         if (!queries.includes(key)) {
@@ -17,6 +17,10 @@ const getAlbums = (query) => {
 
     if (query.limit !== undefined && Number(query.limit) < 0) {
         throw new CustomNotFound(`El parámetro "limit" debe ser 0 o mayor`, 'info');
+    };
+
+    if (query.name !== undefined && (typeof query.name !== 'string' || query.name.trim().length === 0)) {
+        throw new CustomNotFound(`El parámetro "name" debe ser un string no vacío`, 'info');
     };
 
     return query;
@@ -106,8 +110,26 @@ const putAlbum = (body) => {
 };
 
 
+const deleteAlbum = (body) => {
+
+    const allowed = ['_id'];
+
+    Object.keys(body).forEach(key => {
+        if (!allowed.includes(key)) {
+            throw new CustomNotFound(`Parámetro no permitido: ${key}`, 'info');
+        };
+    });
+
+    if (!body._id || !isValidObjectId(body._id)) {
+        throw new CustomNotFound('El _id no es válido', 'info');
+    };
+
+    return { _id: body._id };
+};
+
 export const validation = {
     getAlbums,
     getById,
-    putAlbum
+    putAlbum,
+    deleteAlbum
 };

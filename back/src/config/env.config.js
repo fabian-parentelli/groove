@@ -11,6 +11,11 @@ export default {
     privateKeyPassport: process.env.PRIVATEKEYPASSPORT,
     userNodemailer: process.env.USERNODEMAILER,
     passNodemailer: process.env.PASSNODEMAILER,
+    smtpHost: process.env.SMTP_HOST,
+    smtpPort: process.env.SMTP_PORT,
+    smtpSecure: process.env.SMTP_SECURE,
+    smtpUser: process.env.SMTP_USER,
+    smtpPass: process.env.SMTP_PASS,
     jwtPrivateKey: process.env.JWTPRIVATEKEY,
     jwtPrivateRefresh: process.env.PRIVATEKEYREFRESH,
 

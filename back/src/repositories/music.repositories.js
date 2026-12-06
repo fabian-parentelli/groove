@@ -50,4 +50,14 @@ export default class MusicRepository {
         return result;
     };
 
+    deleteMany = async (yids) => {
+        const result = await musicManager.deleteMany(yids);
+        return result;
+    };
+
+    delete = async (id) => {
+        const result = await musicManager.delete(id);
+        return result;
+    };
+
 };

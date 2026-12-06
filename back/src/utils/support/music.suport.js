@@ -1,5 +1,6 @@
 const getYoutubeId = (body) => {
-    if (body.type === 'sid' || body.type === 'pid') return body.path;
+    if (body.type === 'sid') return body.path.trim();
+    if (body.type === 'pid') return body.path.includes('list=') ? getListId(body.path) : body.path.trim();
     if (body.type === 'surl') return getSongId(body.path);
     if (body.type === 'purl') return getListId(body.path);
 };

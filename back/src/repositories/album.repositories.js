@@ -26,4 +26,14 @@ export default class AlbumRepository {
         return result;
     };
 
+    delete = async (id) => {
+        const result = await albumManager.delete(id);
+        return result;
+    };
+
+    removeSong = async (yid) => {
+        const result = await albumManager.removeSong(yid);
+        return result;
+    };
+
 };

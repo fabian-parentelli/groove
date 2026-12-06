@@ -1,5 +1,6 @@
 import { useQueryParams } from "../hooks/useQueryParams.jsx";
 import { createContext, useContext, useEffect, useState, useRef } from "react";
+import { getMusic } from "@/utils/db.utils.js";
 
 const RadioContext = createContext();
 export const useRadioContext = () => useContext(RadioContext);
@@ -15,6 +16,17 @@ const RadioProvider = ({ children }) => {
     const [isPlaying, setIsPlaying] = useState(false);
 
     const [videoId, setVideoId] = useState(null);
+
+    const handlePlayPause = async () => {
+        if (playlist.length === 0) {
+            const response = await getMusic();
+            if (response?.list?.length) setPlayList(response.list.map(doc => doc.yid));
+        }
+
+        if (!playerRef.current) return;
+        if (isPlaying) playerRef.current.pauseVideo();
+        else playerRef.current.playVideo();
+    };
 
     useEffect(() => {
         if (playlist.length > 0) {
@@ -54,6 +66,7 @@ const RadioProvider = ({ children }) => {
     return (
         <RadioContext.Provider value={{
             isPlaying, setParams, setPlayList, params, playlist, playAtIndex, setIndex, playerRef,
+            handlePlayPause,
             videoId
         }}>
             {children}
