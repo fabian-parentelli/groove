@@ -1,13 +1,15 @@
 import nodemailer from 'nodemailer';
 import env from './env.config.js';
 
+const secure = String(env.smtpSecure ?? 'true') === 'true';
+
 export const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    port: 587,
-    secure: true,
+    host: env.smtpHost || 'smtppro.zoho.com',
+    port: Number(env.smtpPort) || 465,
+    secure,
     auth: {
-        user: env.userNodemailer,
-        pass: env.passNodemailer
+        user: env.smtpUser || env.userNodemailer,
+        pass: env.smtpPass || env.passNodemailer
     },
     tls: { rejectUnauthorized: false }
 });
